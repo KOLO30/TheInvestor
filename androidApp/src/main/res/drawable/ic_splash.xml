@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash icons are masked to a 72dp circle inside the 108dp canvas, so content is scaled into it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M54,18a36,36 0,1 1,0 72a36,36 0,1 1,0 -72z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="18"
+                android:startY="90"
+                android:endX="90"
+                android:endY="18">
+                <item android:offset="0" android:color="#FF0B4F3B" />
+                <item android:offset="0.55" android:color="#FF0F8F63" />
+                <item android:offset="1" android:color="#FF19D38E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.78"
+        android:scaleY="0.78">
+        <path
+            android:pathData="M36,56V78M51,46V70M66,34V60"
+            android:strokeWidth="2.4"
+            android:strokeColor="#E6FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M32,60h8a1.5,1.5 0,0 1,1.5 1.5v11a1.5,1.5 0,0 1,-1.5 1.5h-8a1.5,1.5 0,0 1,-1.5 -1.5v-11a1.5,1.5 0,0 1,1.5 -1.5z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M47,50h8a1.5,1.5 0,0 1,1.5 1.5v13a1.5,1.5 0,0 1,-1.5 1.5h-8a1.5,1.5 0,0 1,-1.5 -1.5v-13a1.5,1.5 0,0 1,1.5 -1.5z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M62,38h8a1.5,1.5 0,0 1,1.5 1.5v15a1.5,1.5 0,0 1,-1.5 1.5h-8a1.5,1.5 0,0 1,-1.5 -1.5v-15a1.5,1.5 0,0 1,1.5 -1.5z" />
+        <path
+            android:pathData="M27,70L44,55L56,60L75,38"
+            android:strokeWidth="4.5"
+            android:strokeColor="#FFFFC940"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FFFFC940"
+            android:pathData="M81,31L79.2,45.6L67.9,36.1Z" />
+    </group>
+</vector>

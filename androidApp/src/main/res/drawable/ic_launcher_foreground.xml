@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- candle wicks -->
+    <path
+        android:pathData="M36,56V78M51,46V70M66,34V60"
+        android:strokeWidth="2.4"
+        android:strokeColor="#E6FFFFFF"
+        android:strokeLineCap="round" />
+    <!-- candle bodies -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M32,60h8a1.5,1.5 0,0 1,1.5 1.5v11a1.5,1.5 0,0 1,-1.5 1.5h-8a1.5,1.5 0,0 1,-1.5 -1.5v-11a1.5,1.5 0,0 1,1.5 -1.5z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M47,50h8a1.5,1.5 0,0 1,1.5 1.5v13a1.5,1.5 0,0 1,-1.5 1.5h-8a1.5,1.5 0,0 1,-1.5 -1.5v-13a1.5,1.5 0,0 1,1.5 -1.5z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M62,38h8a1.5,1.5 0,0 1,1.5 1.5v15a1.5,1.5 0,0 1,-1.5 1.5h-8a1.5,1.5 0,0 1,-1.5 -1.5v-15a1.5,1.5 0,0 1,1.5 -1.5z" />
+    <!-- rising trend arrow -->
+    <path
+        android:pathData="M27,70L44,55L56,60L75,38"
+        android:strokeWidth="4.5"
+        android:strokeColor="#FFFFC940"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFC940"
+        android:pathData="M81,31L79.2,45.6L67.9,36.1Z" />
+</vector>
