@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each user can read, write and delete only their own save.
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.state is string
+        && request.resource.data.state.size() < 900000;
+    }
+    // The ranking is readable by every signed-in user; only the owner can write or delete their entry.
+    match /leaderboard/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nickname', 'returnPct', 'level', 'xp', 'badges', 'currency', 'updatedAt'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 3
+        && request.resource.data.nickname.size() <= 20
+        && request.resource.data.returnPct is number
+        && request.resource.data.returnPct >= -1
+        && request.resource.data.returnPct <= 20
+        && request.resource.data.level is int
+        && request.resource.data.level >= 1 && request.resource.data.level <= 11
+        && request.resource.data.badges is int
+        && request.resource.data.badges <= 50
+        && request.resource.data.updatedAt is int;
+    }
+  }
+}
