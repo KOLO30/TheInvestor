@@ -70,7 +70,24 @@ Na Windows użyj `gradlew.bat`. Można też otworzyć projekt w Android Studio i
 ```
 
 Testy jednostkowe (JUnit 4) sprawdzają prowizje i maksymalną liczbę jednostek do kupienia, wskaźniki techniczne,
-poziomy i nagrody dzienne, dostępność zakresów wykresu oraz walidację pseudonimu.
+poziomy i nagrody dzienne, dostępność zakresów wykresu oraz walidację pseudonimu. Test integracyjny
+`PortfolioValuationTest` sprawdza wycenę całego portfela w dwóch walutach.
+
+## Dokumentacja
+
+Dokumentacja techniczna jest w katalogu `dokumentacja/` (Markdown, MkDocs), a diagramy UML jako kod PlantUML
+w `dokumentacja/diagramy/`.
+
+```bash
+pip install mkdocs
+mkdocs serve           # podgląd na http://127.0.0.1:8000
+mkdocs build --strict  # strona w katalogu site/
+```
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) przy każdym wysłaniu zmian do `main` i przy każdym pull requeście
+uruchamia testy jednostkowe i buduje dokumentację. Raport z testów i zbudowana strona są dostępne jako artefakty.
 
 ## Licencja i dane
 
