@@ -13,7 +13,12 @@ class FeeCalculatorTest {
 
     @Test
     fun smallOrderPaysMinimumCommission() {
-        val p = FeeCalculator.preview(Side.BUY, 10.0, 100.0, "PLN", "PLN", fx)
+        // Arrange
+        val quantity = 10.0
+        val price = 100.0
+        // Act
+        val p = FeeCalculator.preview(Side.BUY, quantity, price, "PLN", "PLN", fx)
+        // Assert
         assertEquals(1000.0, p.grossAccount, eps)
         assertEquals(5.0, p.commission, eps)
         assertTrue(p.commissionIsMinimum)

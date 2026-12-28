@@ -19,6 +19,14 @@ class NicknameTest {
     }
 
     @Test
+    fun lengthBoundaries() {
+        assertNotNull(Nickname.validate("ab"))
+        assertNull(Nickname.validate("abc"))
+        assertNull(Nickname.validate("a".repeat(20)))
+        assertNotNull(Nickname.validate("a".repeat(21)))
+    }
+
+    @Test
     fun rejectsProfanityEvenWhenDisguised() {
         assertNotNull(Nickname.validate("kurwa"))
         assertNotNull(Nickname.validate("k.u.r.w.4"))
