@@ -1,0 +1,46 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam component {
+  BackgroundColor #EEF4FF
+  BorderColor #3A5A99
+}
+
+component "Interfejs użytkownika\n(Jetpack Compose)" as UI
+
+component "Moduł handlu" as TRD
+component "Moduł gry" as GAM
+component "Analizy" as ANA
+component "Dane rynkowe" as MKT
+component "Magazyn lokalny\n(DataStore)" as STO
+
+interface "IHandel" as IT
+interface "IGra" as IG
+interface "IAnaliza" as IA
+interface "IRynek" as IM
+interface "IZapisLokalny" as IS
+
+cloud "Yahoo Finance" as YF
+cloud "NBP API" as NBP
+
+UI ..> IT
+UI ..> IM
+UI ..> IA
+UI ..> IG
+IT -- TRD
+IA -- ANA
+IM -- MKT
+IG -- GAM
+TRD ..> IG
+TRD ..> IM
+TRD ..> IS
+GAM ..> IS
+GAM ..> IM
+MKT ..> IS
+IS -- STO
+MKT --> YF
+MKT --> NBP
+@enduml

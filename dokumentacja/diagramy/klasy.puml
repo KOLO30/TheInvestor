@@ -1,0 +1,109 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F7F9FC
+  BorderColor #3A5A99
+}
+hide empty members
+
+class UserState {
+  - nickname : String
+  - accountCurrency : String
+  - startingCapital : Double
+  - cash : Double
+  - bonusesTotal : Double
+  + contributed() : Double
+}
+
+class Position {
+  - symbol : String
+  - quantity : Double
+  - avgPrice : Double
+  - costBase : Double
+}
+
+class Transaction {
+  - id : String
+  - time : Long
+  - type : TxType
+  - quantity : Double
+  - price : Double
+  - commission : Double
+  - fxFee : Double
+  - realizedPnl : Double
+}
+
+enum TxType <<enumeration>> {
+  START
+  BUY
+  SELL
+  BONUS
+}
+
+class GameState {
+  - xp : Int
+  - streak : Int
+  - achievements : Map<String, Long>
+  - completedLessons : List<String>
+}
+
+class Quote {
+  - symbol : String
+  - price : Double
+  - previousClose : Double
+  - currency : String
+  + changePct() : Double
+}
+
+class OrderPreview {
+  - commission : Double
+  - fxFee : Double
+  - total : Double
+  + costRatio() : Double
+}
+
+class UserRepository {
+  + current() : UserState
+  + update(transform) : UserState
+  + replace(state : UserState)
+}
+
+class TradingEngine {
+  + preview(side, quote, qty) : OrderPreview
+  + execute(side, quote, qty) : TradeResult
+  + openAccount(currency, nickname)
+  + resetAccount()
+}
+
+class GameEngine {
+  + dispatch(event : GameEvent)
+  + claimChallenge(id : String)
+}
+
+interface TradeResult <<interface>>
+class Success {
+  - transaction : Transaction
+}
+class Failure {
+  - message : String
+}
+
+UserState "1" *-- "0..*" Position
+UserState "1" *-- "1..*" Transaction
+UserState "1" *-- "1" GameState
+Transaction "*" --> "1" TxType
+UserRepository "1" --> "0..1" UserState : przechowuje
+TradingEngine "1" --> "1" UserRepository
+TradingEngine "1" --> "1" GameEngine : zgłasza zdarzenia
+GameEngine "1" --> "1" UserRepository
+TradingEngine ..> Quote : używa
+TradingEngine ..> OrderPreview : tworzy
+TradingEngine ..> TradeResult : zwraca
+TradeResult <|.. Success
+TradeResult <|.. Failure
+@enduml

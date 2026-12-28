@@ -1,0 +1,53 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #EEF4FF
+  BorderColor #3A5A99
+}
+skinparam rectangle {
+  BorderColor #3A5A99
+}
+
+actor "Gość" as G
+actor "Inwestor" as I
+G <|- I
+
+rectangle "The Investor" {
+  usecase "Zaakceptuj\nregulamin" as UC0
+  usecase "Przeglądaj rynki" as UC1
+  usecase "Przeglądaj analizę\ninstrumentu" as UC2
+  usecase "Ucz się\nw Akademii" as UC4
+  usecase "Załóż konto\nsymulatora" as UC5
+  usecase "Złóż zlecenie" as UC6
+  usecase "Przeglądaj portfel" as UC8
+  usecase "Odbierz nagrodę" as UC9
+  usecase "Zresetuj konto\nlub usuń dane" as UC11
+  usecase "Zmień zakres\nwykresu" as UC3
+  usecase "Dodaj do\nobserwowanych" as UC12
+  usecase "Sprawdź koszty\nzlecenia" as UC7
+}
+
+actor "Yahoo Finance\n<<system>>" as Y
+actor "NBP API\n<<system>>" as N
+
+G --> UC0
+G --> UC1
+G --> UC2
+G --> UC4
+G --> UC5
+I --> UC6
+I --> UC8
+I --> UC9
+I --> UC11
+
+UC3 .up.> UC2 : <<extend>>
+UC12 .up.> UC2 : <<extend>>
+UC6 ..> UC7 : <<include>>
+
+UC2 --> Y
+UC7 --> N
+@enduml

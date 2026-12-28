@@ -1,0 +1,10 @@
+site_name: The Investor - dokumentacja
+docs_dir: dokumentacja
+site_dir: site
+nav:
+  - Wprowadzenie: index.md
+  - Opis systemu: 01-opis-systemu.md
+  - Wymagania: 02-wymagania.md
+  - Projekt: 03-projekt.md
+  - Testy: 04-testy.md
+  - Uruchomienie i CI: 05-uruchomienie.md

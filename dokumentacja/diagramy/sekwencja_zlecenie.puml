@@ -1,0 +1,39 @@
+@startuml
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor Inwestor
+participant "Ekran zlecenia\n(OrderSheet)" as UI
+participant "AssetViewModel" as VM
+participant "TradingEngine" as TE
+participant "FxRepository" as FX
+participant "UserRepository" as UR
+participant "GameEngine" as GE
+
+Inwestor -> UI : wpisuje ilość
+UI -> VM : preview(side, qty)
+VM -> TE : preview(side, quote, qty)
+TE --> VM : OrderPreview
+VM --> UI : prowizja, opłata FX, suma
+Inwestor -> UI : potwierdza zlecenie
+UI -> VM : submit(side, qty)
+VM -> TE : execute(side, quote, qty)
+activate TE
+TE -> FX : refresh()
+TE -> UR : update(transform)
+alt suma > gotówka
+  UR --> TE : stan bez zmian
+  TE --> VM : Failure("Za mało środków")
+  VM --> UI : komunikat o błędzie
+else środki wystarczają
+  UR --> TE : nowy stan (gotówka, pozycja, transakcja)
+  TE -> GE : dispatch(Traded(tx))
+  TE --> VM : Success(tx)
+  VM --> UI : potwierdzenie zlecenia
+end
+deactivate TE
+@enduml

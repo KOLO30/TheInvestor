@@ -1,0 +1,53 @@
+@startuml
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EEF4FF
+  BorderColor #3A5A99
+}
+
+|Użytkownik|
+start
+:Wybiera instrument z listy rynków;
+|Aplikacja|
+fork
+  :Pobiera notowanie i wykres;
+fork again
+  :Odświeża kursy walut NBP;
+end fork
+:Wyświetla kartę instrumentu;
+if (Tryb przeglądania?) then (tak)
+  :Proponuje założenie konta symulatora;
+  stop
+else (nie)
+endif
+if (Instrument można kupić?) then (nie, to indeks)
+  :Pokazuje tylko analizy;
+  stop
+else (tak)
+endif
+|Użytkownik|
+:Wybiera KUP i wpisuje ilość;
+|Aplikacja|
+:Liczy prowizję, opłatę FX i sumę;
+|Użytkownik|
+if (Potwierdza zlecenie?) then (nie)
+  :Zamyka okno zlecenia;
+  stop
+else (tak)
+endif
+|Aplikacja|
+if (Suma <= gotówka?) then (tak)
+  :Odejmuje gotówkę, dopisuje pozycję i transakcję;
+  :Zapisuje stan na telefonie;
+  :Przyznaje postęp wyzwań i odznak;
+  |Użytkownik|
+  :Widzi potwierdzenie i nowy stan portfela;
+else (nie)
+  |Aplikacja|
+  :Pokazuje komunikat o braku środków;
+endif
+stop
+@enduml

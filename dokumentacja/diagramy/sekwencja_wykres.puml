@@ -1,0 +1,38 @@
+@startuml
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+hide footbox
+
+actor "Gość / Inwestor" as U
+participant "Ekran instrumentu\n(AssetScreen)" as UI
+participant "AssetViewModel" as VM
+participant "MarketRepository" as MR
+participant "YahooApi" as YA
+
+U -> UI : wybiera zakres (np. 1R)
+UI -> VM : setRange(Y1)
+VM -> MR : series(symbol, Y1)
+activate MR
+alt dane w pamięci podręcznej (do 10 min)
+  MR --> VM : PriceSeries z cache
+else brak świeżych danych
+  MR -> YA : chart(symbol, "1y", "1d")
+  YA --> MR : świece dzienne
+  opt mniej niż 8 świec (np. indeks WIG20)
+    MR -> YA : chart(symbol, "2y", "60m")
+    YA --> MR : świece godzinowe
+    MR -> MR : hourlyAsDaily(): sklej w dni, przytnij do zakresu
+  end
+  MR --> VM : PriceSeries
+end
+deactivate MR
+VM --> UI : świece
+alt dane krótsze niż zakres
+  UI --> U : wykres + „Dane dostępne od …”
+else pełny zakres
+  UI --> U : wykres
+end
+@enduml

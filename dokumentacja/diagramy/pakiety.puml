@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam package {
+  BackgroundColor #F7F9FC
+  BorderColor #3A5A99
+}
+
+package "ui\n(ekrany, ViewModele, motyw)" as UI {
+}
+package "di\n(AppContainer, SessionManager)" as DI {
+}
+package "domain\n(trading, game, analytics, learn)" as DOM {
+}
+package "data\n(model, net, market, user, settings)" as DATA {
+}
+package "legal\n(Legal, Nickname)" as LEG {
+}
+
+UI ..> DI
+UI ..> DOM
+UI ..> LEG
+UI ..> DATA : modele
+DI ..> DOM
+DI ..> DATA
+DOM ..> DATA
+DATA ..> UI : ThemeMode\n(do usunięcia)
+@enduml
