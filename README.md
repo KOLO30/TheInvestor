@@ -1,31 +1,77 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# The Investor
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+Edukacyjny symulator inwestowania na Androida. Dostajesz ok. 50 000 zł wirtualnego kapitału i handlujesz
+na prawdziwych notowaniach akcji, ETF-ów i kryptowalut. Aplikacja uczy, jak czytać wykresy, wskaźniki
+i sprawozdania finansowe oraz ile kosztują prowizje i przewalutowanie.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+> **To nie jest porada inwestycyjna.** Pieniądze w aplikacji są wirtualne. Żadne treści, sygnały ani oceny
+> nie są rekomendacją kupna lub sprzedaży instrumentów finansowych.
 
-### Running the apps
+Projekt na przedmiot Inżynieria oprogramowania. Aplikacja nie jest publikowana w sklepie.
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+## Funkcje
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+- **Rynki:** spółki z Polski, USA i Europy, ETF-y, kryptowaluty i indeksy; wyszukiwarka i lista obserwowanych.
+- **Karta waloru:** wykres liniowy lub świecowy (1D–MAX), przegląd, ryzyko (zmienność, Sharpe, beta, maks. obsunięcie),
+  analiza fundamentalna i techniczna (SMA, RSI, MACD, wstęgi Bollingera, ATR), sprawozdania finansowe.
+- **Handel:** zlecenia kupna i sprzedaży z prowizją 0,29% (min. 5 zł) i opłatą za przewalutowanie 0,5%,
+  widocznymi przed potwierdzeniem.
+- **Portfel:** wartość konta w czasie, zysk/strata, podział według klasy aktywów, regionu i waluty.
+- **Grywalizacja:** poziomy i XP, seria logowań z nagrodami, wyzwania dnia, odznaki.
+- **Nauka:** lekcje z quizami i słowniczek pojęć.
+- **Tryb przeglądania:** notowania i analizy bez zakładania portfela.
+- Motyw ciemny, jasny lub systemowy; kursy walut NBP.
 
-### Running tests
+Wszystkie dane użytkownika są zapisywane tylko na telefonie (DataStore). Aplikacja nie ma kont ani serwera.
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+## Źródła danych
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+| Źródło | Do czego |
+|---|---|
+| Yahoo Finance | notowania, wykresy, dane fundamentalne, opinie analityków |
+| NBP (tabela A) | kursy walut do przeliczeń |
 
----
+API Yahoo Finance jest nieoficjalne, więc dane mogą być opóźnione, a format odpowiedzi może się zmienić.
+Żadne klucze API nie są potrzebne.
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+## Technologie
+
+Kotlin, Jetpack Compose (Material 3), Navigation Compose, Coroutines i Flow, OkHttp, kotlinx.serialization,
+DataStore. Wykresy są rysowane własnym kodem na `Canvas`. Zależności są składane ręcznie w `AppContainer`.
+
+## Struktura
+
+```
+androidApp/src/main/kotlin/com/example/myapplication/
+  data/      sieć (Yahoo, NBP), repozytoria, modele, ustawienia
+  domain/    handel i opłaty, analizy (ryzyko, technika, fundamenty), grywalizacja, lekcje
+  di/        AppContainer, SessionManager
+  legal/     regulamin, polityka prywatności, zastrzeżenia, walidacja pseudonimu
+  ui/        ekrany, komponenty, motyw
+androidApp/src/test/   testy jednostkowe
+docs/                  regulamin i polityka prywatności w HTML
+```
+
+## Uruchomienie
+
+Wymagania: Android Studio (lub JDK 17+) i Android SDK. Minimalny Android: 8.0 (API 26).
+
+```bash
+./gradlew :androidApp:assembleDebug        # APK: androidApp/build/outputs/apk/debug/
+./gradlew :androidApp:installDebug         # instalacja na podłączonym telefonie lub emulatorze
+```
+
+Na Windows użyj `gradlew.bat`. Można też otworzyć projekt w Android Studio i uruchomić konfigurację `androidApp`.
+
+## Testy
+
+```bash
+./gradlew :androidApp:testDebugUnitTest
+```
+
+Testy jednostkowe (JUnit 4) sprawdzają prowizje i maksymalną liczbę jednostek do kupienia, wskaźniki techniczne,
+poziomy i nagrody dzienne, dostępność zakresów wykresu oraz walidację pseudonimu.
+
+## Licencja i dane
+
+Kod jest projektem studenckim. Dane rynkowe należą do ich dostawców i są używane wyłącznie w celach edukacyjnych.
