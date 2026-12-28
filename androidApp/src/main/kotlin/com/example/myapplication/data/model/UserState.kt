@@ -61,7 +61,6 @@ data class GameState(
 @Serializable
 data class UserState(
     val schemaVersion: Int = 1,
-    val ownerUid: String? = null,
     val nickname: String = "",
     val accountCurrency: String? = null,
     val startingCapital: Double = 0.0,

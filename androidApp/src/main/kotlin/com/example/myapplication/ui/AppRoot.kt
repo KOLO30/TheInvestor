@@ -51,19 +51,16 @@ import com.example.myapplication.ui.theme.AppColors
 import kotlinx.coroutines.delay
 import com.example.myapplication.legal.Legal
 import com.example.myapplication.ui.screens.legal.ConsentScreen
-import com.example.myapplication.ui.screens.auth.AuthScreen
 import com.example.myapplication.ui.screens.main.MainScaffold
 import com.example.myapplication.ui.screens.onboarding.OnboardingScreen
 
-private enum class Gate { SPLASH, CONSENT, BROWSE, AUTH, ONBOARDING, MAIN }
+private enum class Gate { SPLASH, CONSENT, BROWSE, ONBOARDING, MAIN }
 
 @Composable
 fun AppRoot(container: AppContainer) {
     CompositionLocalProvider(LocalContainer provides container) {
         val ready by container.session.ready.collectAsState()
         val state by container.users.state.collectAsState()
-        val cloudUser by container.cloud.user.collectAsState()
-        val localGuest by container.settings.localGuest.collectAsState(initial = null)
         val termsVersion by container.settings.acceptedTermsVersion.collectAsState(initial = null)
         val browseOnly by container.settings.browseOnly.collectAsState(initial = false)
 
@@ -71,10 +68,9 @@ fun AppRoot(container: AppContainer) {
         LaunchedEffect(Unit) { delay(1400); splashShown = true }
 
         val gate = when {
-            !splashShown || !ready || state == null || localGuest == null || termsVersion == null -> Gate.SPLASH
+            !splashShown || !ready || state == null || termsVersion == null -> Gate.SPLASH
             termsVersion!! < Legal.TERMS_VERSION -> Gate.CONSENT
             state?.isOnboarded != true && browseOnly -> Gate.BROWSE
-            container.cloud.available && cloudUser == null && localGuest != true -> Gate.AUTH
             state?.isOnboarded != true -> Gate.ONBOARDING
             else -> Gate.MAIN
         }
@@ -85,7 +81,6 @@ fun AppRoot(container: AppContainer) {
                     Gate.SPLASH -> Splash()
                     Gate.CONSENT -> ConsentScreen()
                     Gate.BROWSE -> CompositionLocalProvider(LocalBrowseOnly provides true) { MainScaffold() }
-                    Gate.AUTH -> AuthScreen()
                     Gate.ONBOARDING -> OnboardingScreen()
                     Gate.MAIN -> MainScaffold()
                 }

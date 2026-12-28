@@ -107,22 +107,3 @@ data class Fundamentals(
     val financials: Financials?,
     val financialCurrency: String?,
 )
-
-data class NewsItem(
-    val time: Long,
-    val headline: String,
-    val summary: String,
-    val source: String,
-    val url: String,
-)
-
-data class RecommendationTrend(
-    val period: String,
-    val strongBuy: Int,
-    val buy: Int,
-    val hold: Int,
-    val sell: Int,
-    val strongSell: Int,
-) {
-    val total: Int get() = strongBuy + buy + hold + sell + strongSell
-}

@@ -2,7 +2,7 @@ package com.example.myapplication.legal
 
 import java.text.Normalizer
 
-/** Basic client-side check for public nicknames shown in the leaderboard. */
+/** Basic check for the player's nickname. */
 object Nickname {
     private val allowed = Regex("^[\\p{L}\\p{N} ._-]{3,20}$")
     private val blocked = listOf(

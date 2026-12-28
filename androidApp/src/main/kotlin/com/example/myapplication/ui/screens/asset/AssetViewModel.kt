@@ -6,10 +6,8 @@ import com.example.myapplication.data.market.Catalog
 import com.example.myapplication.data.model.AssetClass
 import com.example.myapplication.data.model.ChartRange
 import com.example.myapplication.data.model.Fundamentals
-import com.example.myapplication.data.model.NewsItem
 import com.example.myapplication.data.model.PriceSeries
 import com.example.myapplication.data.model.Quote
-import com.example.myapplication.data.model.RecommendationTrend
 import com.example.myapplication.di.AppContainer
 import com.example.myapplication.domain.analytics.FundamentalAnalysis
 import com.example.myapplication.domain.analytics.FundamentalScorecard
@@ -83,16 +81,6 @@ class AssetViewModel(private val c: AppContainer, val symbol: String) : ViewMode
     private val _scorecard = MutableStateFlow<FundamentalScorecard?>(null)
     val scorecard: StateFlow<FundamentalScorecard?> = _scorecard.asStateFlow()
 
-    private val _news = MutableStateFlow<Loadable<List<NewsItem>>>(Loadable(loading = false))
-    val news: StateFlow<Loadable<List<NewsItem>>> = _news.asStateFlow()
-
-    private val _recs = MutableStateFlow<List<RecommendationTrend>?>(null)
-    val recs: StateFlow<List<RecommendationTrend>?> = _recs.asStateFlow()
-
-    val hasFinnhubKey: StateFlow<Boolean> = c.settings.finnhubKey.map { !it.isNullOrBlank() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    val supportsNews: Boolean get() = c.fundamentals.supportsFinnhub(symbol)
     val benchmarkName: String = Catalog.benchmarkFor(symbol).second
 
     private var seriesJob: Job? = null
@@ -166,12 +154,6 @@ class AssetViewModel(private val c: AppContainer, val symbol: String) : ViewMode
                 val financialSector = f.profile?.sector?.contains("Financial", ignoreCase = true) == true
                 _scorecard.value = FundamentalAnalysis.scorecard(f, financialSector)
             }
-        }
-        viewModelScope.launch {
-            if (!supportsNews) return@launch
-            _news.value = Loadable(loading = true)
-            _news.value = Loadable(c.fundamentals.news(symbol), false)
-            _recs.value = c.fundamentals.recommendations(symbol)
         }
     }
 

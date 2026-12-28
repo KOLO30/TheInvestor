@@ -8,23 +8,14 @@ import com.example.myapplication.data.model.Financials
 import com.example.myapplication.data.model.FundInfo
 import com.example.myapplication.data.model.Fundamentals
 import com.example.myapplication.data.model.KeyStats
-import com.example.myapplication.data.model.NewsItem
-import com.example.myapplication.data.model.RecommendationTrend
 import com.example.myapplication.data.model.StatementLine
-import com.example.myapplication.data.net.FinnhubApi
 import com.example.myapplication.data.net.YObj
 import com.example.myapplication.data.net.YahooApi
-import com.example.myapplication.data.settings.SettingsStore
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.first
 import java.util.concurrent.ConcurrentHashMap
 
-class FundamentalsRepository(
-    private val yahoo: YahooApi,
-    private val finnhub: FinnhubApi,
-    private val settings: SettingsStore,
-) {
+class FundamentalsRepository(private val yahoo: YahooApi) {
     private data class Cached<T>(val value: T, val at: Long)
 
     private val cache = ConcurrentHashMap<String, Cached<Fundamentals>>()
@@ -48,33 +39,6 @@ class FundamentalsRepository(
         cache[symbol] = Cached(value, System.currentTimeMillis())
         return value
     }
-
-    /** Finnhub key: user setting first, then BuildConfig default. Free plan covers US listings. */
-    suspend fun finnhubKey(): String? = settings.finnhubKey.first()?.takeIf { it.isNotBlank() }
-
-    fun supportsFinnhub(symbol: String) = !symbol.contains('.') && !symbol.contains('-') && !symbol.startsWith("^")
-
-    suspend fun news(symbol: String): List<NewsItem>? {
-        val key = finnhubKey() ?: return null
-        if (!supportsFinnhub(symbol)) return null
-        return runCatching {
-            finnhub.companyNews(symbol, key).map {
-                NewsItem(it.datetime * 1000, it.headline, it.summary, it.source, it.url)
-            }
-        }.getOrNull()
-    }
-
-    suspend fun recommendations(symbol: String): List<RecommendationTrend>? {
-        val key = finnhubKey() ?: return null
-        if (!supportsFinnhub(symbol)) return null
-        return runCatching {
-            finnhub.recommendations(symbol, key).take(6).map {
-                RecommendationTrend(it.period, it.strongBuy, it.buy, it.hold, it.sell, it.strongSell)
-            }
-        }.getOrNull()
-    }
-
-    suspend fun validateFinnhubKey(key: String) = finnhub.ping(key)
 
     private fun build(summary: YObj?, series: Map<String, List<Pair<String, Double>>>?): Fundamentals {
         val profile = summary?.obj("assetProfile")?.takeIf { !it.isEmpty }?.let {

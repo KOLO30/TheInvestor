@@ -171,7 +171,6 @@ class TradingEngine(
     suspend fun resetAccount() {
         users.update { s ->
             UserState(
-                ownerUid = s.ownerUid,
                 nickname = s.nickname,
                 watchlist = s.watchlist,
                 game = s.game,

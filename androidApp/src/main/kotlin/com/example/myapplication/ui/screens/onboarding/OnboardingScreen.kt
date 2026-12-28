@@ -114,7 +114,7 @@ fun OnboardingScreen() {
                         value = nickname, onValueChange = { nickname = it.take(20) },
                         label = { Text("Twój pseudonim") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                         isError = nickError != null && nickname.isNotEmpty(),
-                        supportingText = { Text(nickError?.takeIf { nickname.isNotEmpty() } ?: "Widoczny w rankingu. Nie używaj prawdziwego nazwiska.") },
+                        supportingText = { Text(nickError?.takeIf { nickname.isNotEmpty() } ?: "Nie używaj prawdziwego nazwiska.") },
                     )
                     Spacer(Modifier.height(16.dp))
                     Button(onClick = { step = 1 }, enabled = nickError == null, modifier = Modifier.fillMaxWidth().height(52.dp)) {

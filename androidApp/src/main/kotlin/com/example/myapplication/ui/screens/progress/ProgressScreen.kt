@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.myapplication.data.cloud.LeaderboardEntry
 import com.example.myapplication.data.model.UserState
 import com.example.myapplication.domain.game.Achievement
 import com.example.myapplication.domain.game.AchievementCategory
@@ -68,7 +67,6 @@ fun ProgressScreen(onOpenLearn: () -> Unit) {
     val c = LocalContainer.current
     val user by c.users.state.collectAsState()
     val s = user ?: return
-    var tab by rememberSaveable { mutableIntStateOf(0) }
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
@@ -80,18 +78,14 @@ fun ProgressScreen(onOpenLearn: () -> Unit) {
         item { StreakCard(s) }
         item { DailyChallenges(s, onOpenLearn) }
         item {
-            PillTabs(
-                listOf("Odznaki (${s.game.achievements.size}/${Achievements.all.size})", "Ranking"),
-                tab, { tab = it },
+            Text(
+                "Odznaki (${s.game.achievements.size}/${Achievements.all.size})",
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
             )
         }
-        if (tab == 0) {
-            AchievementCategory.entries.forEach { cat ->
-                val list = Achievements.all.filter { it.category == cat }
-                item(key = cat.name) { AchievementGroup(cat.label, list, s) }
-            }
-        } else {
-            item { Leaderboard(s) }
+        AchievementCategory.entries.forEach { cat ->
+            val list = Achievements.all.filter { it.category == cat }
+            item(key = cat.name) { AchievementGroup(cat.label, list, s) }
         }
     }
 }
@@ -234,55 +228,6 @@ private fun AchievementGroup(title: String, list: List<Achievement>, s: UserStat
                     }
                 }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Leaderboard(s: UserState) {
-    val c = LocalContainer.current
-    val cloudUser by c.cloud.user.collectAsState()
-    var entries by remember { mutableStateOf<List<LeaderboardEntry>?>(null) }
-    val quotes by c.market.quotes.collectAsState()
-    val fx by c.fx.rates.collectAsState()
-    val myReturn = PortfolioValuation.compute(s, quotes, fx).totalReturn
-
-    if (!c.cloud.available) {
-        SectionCard(title = "Ranking niedostępny") {
-            Text(
-                "Ranking działa po skonfigurowaniu Firebase (plik google-services.json). Twój aktualny wynik: ${Fmt.signedPct(myReturn)}.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        return
-    }
-    LaunchedEffect(cloudUser?.uid) { entries = c.cloud.leaderboard(100) }
-    SectionCard(title = "Ranking inwestorów", subtitle = "Według stopy zwrotu (bez nagród)") {
-        val list = entries
-        when {
-            list == null -> LoadingBox()
-            list.isEmpty() -> Text("Brak wpisów w rankingu — bądź pierwszy!", style = MaterialTheme.typography.bodySmall)
-            else -> list.forEachIndexed { i, e ->
-                val me = e.uid == cloudUser?.uid
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (me) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        when (i) { 0 -> "🥇"; 1 -> "🥈"; 2 -> "🥉"; else -> "${i + 1}." },
-                        modifier = Modifier.width(36.dp), style = MaterialTheme.typography.titleSmall,
-                    )
-                    Column(Modifier.weight(1f)) {
-                        Text(e.nickname + if (me) " (Ty)" else "", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("Poziom ${e.level} · ${e.badges} odznak · ${e.currency}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Text(Fmt.signedPct(e.returnPct), style = MaterialTheme.typography.titleSmall.merge(NumberStyle), color = gainLossColor(e.returnPct))
-                }
             }
         }
     }

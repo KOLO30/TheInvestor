@@ -43,7 +43,7 @@ class UserRepository(private val context: Context) {
         after
     }
 
-    /** Replaces the whole state (e.g. after downloading it from the cloud). */
+    /** Replaces the whole state (e.g. when wiping all data). */
     suspend fun replace(state: UserState) = mutex.withLock { persist(trim(state)) }
 
     private suspend fun persist(state: UserState) {

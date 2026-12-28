@@ -59,8 +59,6 @@ fun ProfileScreen(onOpenLegal: (String) -> Unit) {
     val acceptedAt by c.settings.termsAcceptedAt.collectAsState(initial = null)
     var confirmDelete by remember { mutableStateOf(false) }
     val user by c.users.state.collectAsState()
-    val cloudUser by c.cloud.user.collectAsState()
-    val syncing by c.session.syncing.collectAsState()
     val fx by c.fx.rates.collectAsState()
     val quotes by c.market.quotes.collectAsState()
     val theme by c.settings.themeMode.collectAsState(initial = ThemeMode.DARK)
@@ -70,13 +68,10 @@ fun ProfileScreen(onOpenLegal: (String) -> Unit) {
 
     var editNick by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
-    var confirmSignOut by remember { mutableStateOf(false) }
-    var showRegister by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { runCatching { c.fx.refresh() } }
 
     val summary = PortfolioValuation.compute(s, quotes, fx)
     val level = Levels.of(s.game.xp)
-    val isGuest = cloudUser == null || cloudUser?.isAnonymous == true
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -87,7 +82,7 @@ fun ProfileScreen(onOpenLegal: (String) -> Unit) {
         if (browseOnly) {
             SectionCard(title = "👀 Tryb przeglądania", subtitle = "Notowania, wykresy i analizy bez konta") {
                 Text(
-                    "Chcesz poćwiczyć inwestowanie? Załóż konto symulatora — dostaniesz ok. 50 000 zł wirtualnego kapitału, wyzwania, odznaki i ranking.",
+                    "Chcesz poćwiczyć inwestowanie? Załóż konto symulatora: dostaniesz ok. 50 000 zł wirtualnego kapitału, wyzwania i odznaki.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(Modifier.height(8.dp))
@@ -103,26 +98,6 @@ fun ProfileScreen(onOpenLegal: (String) -> Unit) {
             MetricRow("Stopa zwrotu", Fmt.signedPct(summary.totalReturn), valueColor = gainLossColor(summary.totalReturn))
             MetricRow("Konto założone", Fmt.date(s.createdAt))
             if (s.resetCount > 0) MetricRow("Liczba restartów", "${s.resetCount}")
-        }
-
-        SectionCard(title = "Konto w chmurze") {
-            when {
-                !c.cloud.available -> Text(
-                    "Logowanie nie jest skonfigurowane w tej wersji aplikacji — postęp zapisywany jest tylko na tym urządzeniu.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                cloudUser == null -> Text("Grasz offline. Załóż konto, aby zapisać postęp w chmurze i trafić do rankingu.", style = MaterialTheme.typography.bodySmall)
-                cloudUser?.isAnonymous == true -> Text("Grasz jako gość. Połącz konto z e-mailem, aby nie stracić postępów przy zmianie telefonu.", style = MaterialTheme.typography.bodySmall)
-                else -> {
-                    MetricRow("E-mail", cloudUser?.email.orEmpty())
-                    MetricRow("Synchronizacja", if (syncing) "W toku…" else "Aktualna ✔", valueColor = AppColors.market.gain)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (c.cloud.available && isGuest) Button(onClick = { showRegister = true }) { Text("Załóż / połącz konto") }
-                OutlinedButton(onClick = { confirmSignOut = true }) { Text(if (isGuest) "Wyjdź" else "Wyloguj") }
-            }
         }
         }
 
@@ -185,24 +160,23 @@ fun ProfileScreen(onOpenLegal: (String) -> Unit) {
             Text("Kontakt: ${Legal.CONTACT_EMAIL}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        SectionCard(title = if (cloudUser != null) "Usuń konto i dane" else "Usuń wszystkie dane") {
+        SectionCard(title = "Usuń wszystkie dane") {
             Text(
-                if (cloudUser != null) "Trwale usuwa konto logowania, zapis gry w chmurze, wpis w rankingu i wszystkie dane na tym urządzeniu. Tej operacji nie można cofnąć."
-                else "Trwale usuwa wszystkie dane aplikacji z tego urządzenia (portfel, postępy, ustawienia, klucz API).",
+                "Wszystkie dane aplikacji są zapisane tylko na tym telefonie. Usunięcie kasuje portfel, postępy i ustawienia.",
                 style = MaterialTheme.typography.bodySmall,
             )
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = { confirmDelete = true },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-            ) { Text(if (cloudUser != null) "Usuń konto" else "Usuń dane") }
+            ) { Text("Usuń dane") }
         }
 
         DisclaimerNote("${Legal.SHORT_DISCLAIMER} ${Legal.DATA_NOTE}", Modifier.padding(vertical = 8.dp))
     }
 
     if (confirmDelete) {
-        DeleteAccountDialog(needsPassword = cloudUser?.isAnonymous == false, onDismiss = { confirmDelete = false })
+        DeleteDataDialog(onDismiss = { confirmDelete = false })
     }
 
     if (editNick) {
@@ -212,7 +186,7 @@ fun ProfileScreen(onOpenLegal: (String) -> Unit) {
             title = { Text("Twój pseudonim") },
             text = {
                 val err = Nickname.validate(nick)
-                OutlinedTextField(nick, { nick = it.take(20) }, singleLine = true, label = { Text("Widoczny w rankingu") },
+                OutlinedTextField(nick, { nick = it.take(20) }, singleLine = true, label = { Text("Pseudonim") },
                     isError = err != null, supportingText = { err?.let { Text(it) } })
             },
             confirmButton = {
@@ -236,104 +210,36 @@ fun ProfileScreen(onOpenLegal: (String) -> Unit) {
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Anuluj") } },
         )
     }
-    if (confirmSignOut) {
-        AlertDialog(
-            onDismissRequest = { confirmSignOut = false },
-            title = { Text(if (isGuest) "Wyjść z konta gościa?" else "Wylogować się?") },
-            text = {
-                Text(
-                    if (isGuest) "Konto gościa nie jest połączone z e-mailem — po wyjściu postęp zostanie utracony."
-                    else "Twój postęp jest zapisany w chmurze. Po ponownym zalogowaniu wszystko wróci."
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { scope.launch { c.session.signOut() }; confirmSignOut = false }) {
-                    Text(if (isGuest) "Wyjdź" else "Wyloguj", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text("Anuluj") } },
-        )
-    }
-    if (showRegister) RegisterDialog(defaultNick = s.nickname, onDismiss = { showRegister = false })
 }
 
 @Composable
-private fun DeleteAccountDialog(needsPassword: Boolean, onDismiss: () -> Unit) {
+private fun DeleteDataDialog(onDismiss: () -> Unit) {
     val c = LocalContainer.current
     val scope = rememberCoroutineScope()
-    var password by remember { mutableStateOf("") }
     var confirmText by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text("Usunąć wszystko na zawsze?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Stracisz portfel, historię, poziom, odznaki i miejsce w rankingu. Wpisz USUŃ, aby potwierdzić.", style = MaterialTheme.typography.bodySmall)
+                Text("Stracisz portfel, historię, poziom i odznaki. Wpisz USUŃ, aby potwierdzić.", style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(confirmText, { confirmText = it }, label = { Text("Wpisz USUŃ") }, singleLine = true)
-                if (needsPassword) {
-                    OutlinedTextField(password, { password = it }, label = { Text("Hasło do konta") }, singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = {
             TextButton(
-                enabled = !busy && confirmText.trim().uppercase() in setOf("USUŃ", "USUN") && (!needsPassword || password.isNotEmpty()),
+                enabled = !busy && confirmText.trim().uppercase() in setOf("USUŃ", "USUN"),
                 onClick = {
                     scope.launch {
                         busy = true
-                        c.session.deleteAccount(password.takeIf { needsPassword })
-                            .onSuccess { onDismiss() }
-                            .onFailure { error = it.message ?: "Nie udało się usunąć konta." }
+                        c.session.deleteAllData()
                         busy = false
+                        onDismiss()
                     }
                 },
             ) { Text(if (busy) "Usuwam…" else "Usuń na zawsze", color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { TextButton(enabled = !busy, onClick = onDismiss) { Text("Anuluj") } },
-    )
-}
-
-@Composable
-private fun RegisterDialog(defaultNick: String, onDismiss: () -> Unit) {
-    val c = LocalContainer.current
-    val scope = rememberCoroutineScope()
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var nick by remember { mutableStateOf(defaultNick) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Połącz konto") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Twój obecny postęp zostanie zachowany.", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(nick, { nick = it.take(20) }, label = { Text("Pseudonim") }, singleLine = true)
-                OutlinedTextField(email, { email = it.trim() }, label = { Text("E-mail") }, singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-                OutlinedTextField(password, { password = it }, label = { Text("Hasło (min. 6 znaków)") }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy && email.contains('@') && password.length >= 6 && Nickname.validate(nick) == null, onClick = {
-                scope.launch {
-                    busy = true
-                    c.users.update { it.copy(nickname = nick.trim()) }
-                    c.cloud.register(email, password, nick.trim())
-                        .onSuccess { c.settings.setLocalGuest(false); onDismiss() }
-                        .onFailure { error = it.message ?: "Nie udało się założyć konta." }
-                    busy = false
-                }
-            }) { Text(if (busy) "Czekaj…" else "Załóż konto") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Anuluj") } },
     )
 }

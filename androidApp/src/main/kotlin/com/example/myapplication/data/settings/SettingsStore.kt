@@ -7,7 +7,6 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.myapplication.BuildConfig
 import com.example.myapplication.data.market.FxRates
 import com.example.myapplication.data.net.AppJson
 import com.example.myapplication.ui.theme.ThemeMode
@@ -19,25 +18,8 @@ private val Context.settingsStore by preferencesDataStore(name = "settings")
 
 class SettingsStore(private val context: Context) {
 
-    private val finnhubKeyPref = stringPreferencesKey("finnhub_key")
-    private val localGuestPref = booleanPreferencesKey("local_guest")
     private val fxPref = stringPreferencesKey("fx_cache")
     private val explanationsPref = booleanPreferencesKey("show_explanations")
-
-    val finnhubKey: Flow<String?> = context.settingsStore.data.map { p ->
-        p[finnhubKeyPref]?.takeIf { it.isNotBlank() } ?: BuildConfig.FINNHUB_API_KEY.takeIf { it.isNotBlank() }
-    }
-
-    suspend fun setFinnhubKey(key: String) {
-        context.settingsStore.edit { it[finnhubKeyPref] = key.trim() }
-    }
-
-    /** User chose to play without a cloud account. */
-    val localGuest: Flow<Boolean> = context.settingsStore.data.map { it[localGuestPref] ?: false }
-
-    suspend fun setLocalGuest(value: Boolean) {
-        context.settingsStore.edit { it[localGuestPref] = value }
-    }
 
     val showExplanations: Flow<Boolean> = context.settingsStore.data.map { it[explanationsPref] ?: true }
 
