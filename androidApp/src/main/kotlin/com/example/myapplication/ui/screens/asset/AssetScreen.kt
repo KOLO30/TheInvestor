@@ -207,7 +207,6 @@ fun AssetScreen(symbol: String, onBack: () -> Unit) {
                     else -> {}
                 }
                 add(AssetTab("technical", "Technika"))
-                if (vm.supportsNews) add(AssetTab("news", "Wiadomości"))
             }
             var tab by rememberSaveable { mutableIntStateOf(0) }
             val current = tabs.getOrElse(tab) { tabs.first() }
@@ -229,10 +228,9 @@ fun AssetScreen(symbol: String, onBack: () -> Unit) {
                 "financials" -> FinancialsTab(vm)
                 "fund" -> FundTab(vm, q)
                 "technical" -> TechnicalTab(vm, q)
-                "news" -> NewsTab(vm)
             }
             DisclaimerNote(
-                "${Legal.SHORT_DISCLAIMER} ${Legal.DATA_NOTE} Źródła: Yahoo Finance, NBP${if (vm.supportsNews) ", Finnhub" else ""}.",
+                "${Legal.SHORT_DISCLAIMER} ${Legal.DATA_NOTE} Źródła: Yahoo Finance, NBP.",
                 Modifier.padding(vertical = 12.dp),
             )
         }
@@ -255,6 +253,9 @@ private fun ChartSection(vm: AssetViewModel, q: Quote) {
 
     val candles = series.data?.candles.orEmpty()
     val first = candles.firstOrNull()
+    val shortHistory = !range.intraday && first != null && range.days?.let { d ->
+        first.time > System.currentTimeMillis() - d * 86_400_000L * 0.9
+    } == true
     val baseline = if (range == ChartRange.D1) q.previousClose else first?.open
     val shownPrice = hover?.close ?: q.price
     val change = if (range == ChartRange.D1) q.change else (baseline?.let { q.price - it } ?: q.change)
@@ -293,7 +294,7 @@ private fun ChartSection(vm: AssetViewModel, q: Quote) {
             Text(
                 "${Fmt.signedPct(changePct)}  (${if (change > 0) "+" else ""}${Fmt.price(change)})  " + when {
                     range == ChartRange.D1 -> "dziś"
-                    range == ChartRange.MAX && first != null -> "od ${Fmt.date(first.time)}"
+                    (range == ChartRange.MAX || shortHistory) && first != null -> "od ${Fmt.date(first.time)}"
                     else -> range.label
                 },
                 style = MaterialTheme.typography.titleSmall.merge(NumberStyle),
@@ -320,9 +321,15 @@ private fun ChartSection(vm: AssetViewModel, q: Quote) {
         Spacer(Modifier.height(8.dp))
         PillTabs(ranges.map { it.label }, ranges.indexOf(range), { vm.setRange(ranges[it]) })
         val hidden = ChartRange.entries.size - ranges.size
-        if (hidden > 0 && firstTrade != null) {
+        val note = when {
+            hidden > 0 && firstTrade != null ->
+                "Notowania od ${Fmt.date(firstTrade!!)}. Dłuższe zakresy są ukryte, a MAX pokazuje całą dostępną historię."
+            shortHistory -> "Dane dostępne od ${Fmt.date(first!!.time)}. Wykres pokazuje cały dostępny okres."
+            else -> null
+        }
+        note?.let {
             Text(
-                "Notowania od ${Fmt.date(firstTrade!!)} — dłuższe zakresy są ukryte, a MAX pokazuje całą dostępną historię.",
+                it,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp),

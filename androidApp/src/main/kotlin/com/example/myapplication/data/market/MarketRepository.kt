@@ -55,9 +55,10 @@ class MarketRepository(private val yahoo: YahooApi) {
             when {
                 ok != null -> ok
                 range.intraday -> primary.getOrThrow()
-                // Too little or no data (e.g. a fresh listing): fall back to daily candles of the whole history.
-                else -> runCatching { toSeries(yahoo.chart(symbol, "max", "1d"), intraday = false) }
-                    .getOrNull()?.takeIf { it.candles.size >= 2 }
+                // Too little or no data: some indices (e.g. WIG20) only have hourly candles, others are fresh listings.
+                else -> hourlyAsDaily(symbol, range.days)
+                    ?: runCatching { toSeries(yahoo.chart(symbol, "max", "1d"), intraday = false) }
+                        .getOrNull()?.takeIf { it.candles.size >= 2 }
                     ?: primary.getOrThrow()
             }
         }
@@ -65,8 +66,30 @@ class MarketRepository(private val yahoo: YahooApi) {
     /** Daily candles used by analytics (risk, technicals). */
     suspend fun dailyHistory(symbol: String, range: String = "2y"): PriceSeries =
         cachedSeries("$symbol|daily|$range", 30 * 60_000) {
-            toSeries(yahoo.chart(symbol, range, "1d"), intraday = false)
+            val daily = toSeries(yahoo.chart(symbol, range, "1d"), intraday = false)
+            if (daily.candles.size >= MIN_ANALYTICS_CANDLES) daily
+            else hourlyAsDaily(symbol, null)?.takeIf { it.candles.size > daily.candles.size } ?: daily
         }
+
+    /** Yahoo keeps hourly candles for ~2 years; merged into daily ones they replace a missing daily history. */
+    private suspend fun hourlyAsDaily(symbol: String, days: Int?): PriceSeries? = runCatching {
+        val hourly = toSeries(yahoo.chart(symbol, "2y", "60m"), intraday = false)
+        val from = days?.let { System.currentTimeMillis() - it * DAY_MS } ?: 0L
+        val candles = hourly.candles.filter { it.time >= from }
+            .groupBy { it.time / DAY_MS }
+            .values
+            .map { day ->
+                Candle(
+                    time = day.first().time,
+                    open = day.first().open,
+                    high = day.maxOf { it.high },
+                    low = day.minOf { it.low },
+                    close = day.last().close,
+                    volume = day.sumOf { it.volume },
+                )
+            }
+        hourly.copy(candles = candles)
+    }.getOrNull()?.takeIf { it.candles.size >= 2 }
 
     suspend fun search(query: String): List<SearchResult> =
         yahoo.search(query)
@@ -126,6 +149,8 @@ class MarketRepository(private val yahoo: YahooApi) {
 
     private companion object {
         const val MIN_CANDLES = 8
+        const val MIN_ANALYTICS_CANDLES = 30
+        const val DAY_MS = 86_400_000L
     }
 
     private fun toQuote(result: YChartResult): Quote {
